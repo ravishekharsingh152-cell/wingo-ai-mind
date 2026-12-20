@@ -1,0 +1,110 @@
+{
+  "exportedAt": "2026-12-20T16:20:57.136Z",
+  "brain": {
+    "learnedRounds": 0,
+    "mindWins": 0,
+    "mindLosses": 0,
+    "mindJackpots": 0,
+    "currentLevel": 1,
+    "consecutiveLosses": 0,
+    "lastLearnedIssue": "",
+    "weights": {
+      "core_1": 1.15,
+      "core_2": 1.1,
+      "core_3": 1.05,
+      "core_4": 1.12
+    },
+    "stats": {
+      "core_1": {
+        "name": "CORE-1 (Balanced AI)",
+        "w": 0,
+        "l": 0,
+        "jp": 0,
+        "streak": 0
+      },
+      "core_2": {
+        "name": "CORE-2 (Trend AI)",
+        "w": 0,
+        "l": 0,
+        "jp": 0,
+        "streak": 0
+      },
+      "core_3": {
+        "name": "CORE-3 (Pattern AI)",
+        "w": 0,
+        "l": 0,
+        "jp": 0,
+        "streak": 0
+      },
+      "core_4": {
+        "name": "CORE-4 (1M Cycle AI)",
+        "w": 0,
+        "l": 0,
+        "jp": 0,
+        "streak": 0
+      }
+    },
+    "digitBigProb": [
+      {
+        "b": 1,
+        "s": 1
+      },
+      {
+        "b": 1,
+        "s": 1
+      },
+      {
+        "b": 1,
+        "s": 1
+      },
+      {
+        "b": 1,
+        "s": 1
+      },
+      {
+        "b": 1,
+        "s": 1
+      },
+      {
+        "b": 1,
+        "s": 1
+      },
+      {
+        "b": 1,
+        "s": 1
+      },
+      {
+        "b": 1,
+        "s": 1
+      },
+      {
+        "b": 1,
+        "s": 1
+      },
+      {
+        "b": 1,
+        "s": 1
+      }
+    ],
+    "pairBigProb": {
+      "BB": {
+        "b": 1,
+        "s": 1
+      },
+      "BS": {
+        "b": 1,
+        "s": 1
+      },
+      "SB": {
+        "b": 1,
+        "s": 1
+      },
+      "SS": {
+        "b": 1,
+        "s": 1
+      }
+    },
+    "customLogics": [],
+    "lessons": []
+  }
+}
