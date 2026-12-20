@@ -1,0 +1,1268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#07050a">
+  <title>WINGO 1M • AI MIND</title>
+  <style>
+    :root {
+      --bg: #07050a; --surface: #120d17; --surface-2: #1a1322;
+      --border: rgba(255, 170, 40, 0.25); --border-strong: rgba(255, 196, 61, 0.55);
+      --gold: #ffc43d; --orange: #ff7b00; --red: #ff3355; --green: #00e676; --cyan: #38d9ff;
+      --text: #fff7ed; --muted: #b09cb5; --dim: #726078; --nav-h: 62px;
+      --font-ui: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    html, body { min-height: 100%; background: var(--bg); color: var(--text); font-family: var(--font-ui); overflow-x: hidden; }
+    button, input, textarea, select { font: inherit; }
+    .app { width: 100%; max-width: 450px; margin: 0 auto; padding: 10px 12px calc(var(--nav-h) + 18px + env(safe-area-inset-bottom)); }
+    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 12px; border-radius: 14px; background: var(--surface); border: 1px solid var(--border-strong); margin-bottom: 10px; }
+    .brand-left { display: flex; align-items: center; gap: 9px; }
+    .brand-icon { width: 34px; height: 34px; border-radius: 10px; background: linear-gradient(135deg, var(--orange), var(--gold)); color: #160800; display: grid; place-items: center; font-weight: 900; font-size: 16px; }
+    .brand-title { font-weight: 800; font-size: 14px; color: var(--gold); }
+    .brand-sub { font-size: 10px; font-weight: 700; color: var(--muted); }
+    .top-pills { display: flex; align-items: center; gap: 6px; }
+    .pill { display: inline-flex; align-items: center; gap: 5px; padding: 5px 9px; border-radius: 999px; background: #0b080f; border: 1px solid var(--border); font-family: var(--font-mono); font-size: 10px; font-weight: 700; color: var(--gold); }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--gold); }
+    .dot.live { background: var(--green); }
+    .dot.off { background: var(--red); }
+    .tab-page { display: none; }
+    .tab-page.active { display: block; }
+    .stack > * + * { margin-top: 10px; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 13px; }
+    .eyebrow { font-size: 10px; font-weight: 800; letter-spacing: 1px; color: var(--muted); text-transform: uppercase; }
+    .period-card { display: flex; align-items: center; justify-content: space-between; gap: 10px; border-color: var(--border-strong); }
+    .period-val { font-family: var(--font-mono); font-size: 18px; font-weight: 800; color: var(--gold); margin-top: 3px; }
+    .sync-msg { font-size: 11px; font-weight: 600; color: var(--muted); margin-top: 3px; }
+    .timer-wrap { position: relative; width: 68px; height: 68px; flex-shrink: 0; }
+    .timer-wrap svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+    .timer-bg { fill: none; stroke: rgba(255, 196, 61, 0.14); stroke-width: 6; }
+    .timer-fg { fill: none; stroke: var(--orange); stroke-width: 6; stroke-linecap: round; stroke-dasharray: 182.21; stroke-dashoffset: 0; transition: stroke-dashoffset 0.25s linear; }
+    .timer-text { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; font-family: var(--font-mono); }
+    .timer-text b { font-size: 15px; line-height: 1; }
+    .timer-text span { font-size: 8px; color: var(--muted); margin-top: 2px; }
+    .pred-stage { position: relative; border-radius: 18px; border: 1.5px solid var(--border-strong); overflow: hidden; background: #0e0912; min-height: 280px; display: flex; flex-direction: column; justify-content: space-between; padding: 15px; text-align: center; }
+    .pred-bg-media { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 0; display: none; pointer-events: none; }
+    .pred-scrim { position: absolute; inset: 0; z-index: 1; background: linear-gradient(180deg, rgba(8, 5, 12, 0.52), rgba(8, 5, 12, 0.84)); pointer-events: none; }
+    .pred-fg { position: relative; z-index: 2; }
+    .pred-meta { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 10px; }
+    .meta-right { display: flex; align-items: center; gap: 6px; }
+    .sound-chip { border: 1px solid var(--border-strong); background: rgba(0, 0, 0, 0.65); color: var(--gold); border-radius: 999px; padding: 4px 9px; font-size: 11px; font-weight: 800; cursor: pointer; }
+    .tag { padding: 4px 10px; border-radius: 999px; font-size: 10px; font-weight: 800; background: rgba(0, 0, 0, 0.55); border: 1px solid var(--border-strong); color: var(--gold); }
+    .tag.GREEN { color: var(--green); border-color: rgba(0, 230, 118, 0.55); }
+    .tag.RED { color: var(--red); border-color: rgba(255, 51, 85, 0.55); }
+    .tag.VIOLET { color: #d8a6ff; border-color: rgba(183, 108, 255, 0.65); }
+    .main-signal { font-size: 50px; font-weight: 900; letter-spacing: 3px; line-height: 1.05; color: var(--gold); text-shadow: 0 2px 12px rgba(0, 0, 0, 0.9); margin: 8px 0 12px; }
+    .main-signal.SMALL { color: var(--cyan); }
+    .main-signal.WAIT { font-size: 22px; color: var(--muted); }
+    .balls-row { display: flex; justify-content: center; gap: 14px; margin-bottom: 14px; }
+    .ball { width: 54px; height: 54px; border-radius: 50%; display: grid; place-items: center; font-size: 22px; font-weight: 900; color: #fff; border: 2px solid rgba(255, 255, 255, 0.85); box-shadow: 0 4px 12px rgba(0, 0, 0, 0.65); }
+    .ball-sm { width: 28px; height: 28px; font-size: 13px; border-width: 1.5px; box-shadow: none; }
+    .ball-red { background: radial-gradient(circle at 30% 30%, #ff7088, #d91b3e 65%, #6b081a); }
+    .ball-green { background: radial-gradient(circle at 30% 30%, #70ffb8, #00ad58 65%, #004724); }
+    .ball-0 { background: linear-gradient(135deg, #d91b3e 50%, #9333ea 50%); }
+    .ball-5 { background: linear-gradient(135deg, #00ad58 50%, #9333ea 50%); }
+    .ball-wait { background: #1e1524; color: var(--dim); border-color: var(--border); }
+    .conf-box { background: rgba(0, 0, 0, 0.55); border: 1px solid var(--border); border-radius: 11px; padding: 8px 10px; margin-bottom: 12px; }
+    .conf-head { display: flex; justify-content: space-between; font-size: 11px; font-weight: 700; color: var(--muted); margin-bottom: 5px; }
+    .conf-head b { color: var(--gold); font-family: var(--font-mono); }
+    .bar-track { height: 7px; border-radius: 999px; background: #1a1120; overflow: hidden; }
+    .bar-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--orange), var(--gold)); transition: width 0.3s ease; }
+    .btn-primary { width: 100%; min-height: 44px; border: 0; border-radius: 12px; background: linear-gradient(135deg, var(--orange), var(--gold)); color: #160800; font-weight: 800; font-size: 12px; letter-spacing: 0.8px; cursor: pointer; }
+    .btn-primary:active { transform: scale(0.98); }
+    .btn-sec { width: 100%; min-height: 40px; border: 1px solid var(--border-strong); border-radius: 11px; background: var(--surface-2); color: var(--gold); font-weight: 700; font-size: 11px; cursor: pointer; }
+    .btn-sec.danger { border-color: rgba(255, 51, 85, 0.5); color: #ff7a92; }
+    .btn-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .strip-row { display: flex; gap: 7px; overflow-x: auto; padding-top: 8px; scrollbar-width: none; }
+    .strip-row::-webkit-scrollbar { display: none; }
+    .strip-chip { flex: 0 0 auto; width: 46px; padding: 6px 3px; border-radius: 10px; background: #0b080f; border: 1px solid var(--border); text-align: center; }
+    .strip-chip .ball-sm { margin: 0 auto 3px; }
+    .strip-chip b { display: block; font-size: 9px; }
+    .strip-chip small { font-family: var(--font-mono); font-size: 9px; color: var(--muted); }
+    .stats-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .mini-stat { background: #0b080f; border: 1px solid var(--border); border-radius: 12px; padding: 9px 6px; text-align: center; }
+    .mini-stat small { display: block; font-size: 9px; font-weight: 700; color: var(--muted); }
+    .mini-stat b { display: block; margin-top: 3px; font-size: 16px; font-weight: 800; color: var(--gold); }
+    .engine-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.06); font-size: 12px; }
+    .engine-row:last-child { border-bottom: 0; }
+    .engine-meta { min-width: 0; flex: 1; }
+    .engine-meta b { display: block; font-size: 12px; }
+    .engine-meta small { display: block; font-size: 10.5px; color: var(--muted); }
+    .wt-pill { font-family: var(--font-mono); font-size: 11px; font-weight: 800; color: var(--gold); background: rgba(255, 123, 0, 0.14); border: 1px solid var(--border); padding: 3px 8px; border-radius: 8px; }
+    .lesson-log { max-height: 110px; overflow-y: auto; font-family: var(--font-mono); font-size: 10px; line-height: 1.5; color: var(--muted); }
+    .lesson-log div { padding: 4px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.05); }
+    .field-input, .field-textarea { width: 100%; background: #09060c; border: 1px solid var(--border); border-radius: 11px; color: #ffe6bd; padding: 9px 10px; font-size: 12px; outline: none; }
+    .field-textarea { font-family: var(--font-mono); font-size: 11px; min-height: 95px; resize: vertical; }
+    .field-input:focus, .field-textarea:focus { border-color: var(--gold); }
+    .sandbox-result { margin-top: 10px; padding: 10px; border-radius: 12px; background: #0a070d; border: 1px solid var(--border); font-size: 12px; display: none; }
+    .sandbox-result.show { display: block; }
+    .verdict-banner { padding: 7px 10px; border-radius: 8px; font-weight: 800; font-size: 12px; margin-bottom: 7px; text-align: center; }
+    .verdict-banner.PASS { background: rgba(0, 230, 118, 0.16); color: var(--green); border: 1px solid var(--green); }
+    .verdict-banner.WARN { background: rgba(255, 196, 61, 0.16); color: var(--gold); border: 1px solid var(--gold); }
+    .verdict-banner.FAIL { background: rgba(255, 51, 85, 0.16); color: #ff8095; border: 1px solid var(--red); }
+    .filter-row { display: flex; gap: 6px; flex-wrap: wrap; justify-content: space-between; align-items: center; }
+    .f-btn { border: 1px solid var(--border); background: #0b080f; color: var(--muted); border-radius: 999px; padding: 5px 11px; font-size: 10.5px; font-weight: 700; cursor: pointer; }
+    .f-btn.active { border-color: var(--gold); color: var(--gold); background: rgba(255, 123, 0, 0.18); }
+    table { width: 100%; border-collapse: collapse; }
+    th { font-size: 10px; color: var(--gold); padding: 8px 4px; border-bottom: 1px solid var(--border); text-align: center; }
+    td { padding: 8px 4px; font-family: var(--font-mono); font-size: 11px; text-align: center; border-bottom: 1px solid rgba(255, 255, 255, 0.05); }
+    .res-pill { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 9.5px; font-weight: 800; }
+    .res-pill.WIN { background: rgba(0, 230, 118, 0.16); color: var(--green); border: 1px solid var(--green); }
+    .res-pill.JACKPOT { background: linear-gradient(135deg, var(--gold), var(--orange)); color: #160800; }
+    .res-pill.LOSS { background: rgba(255, 51, 85, 0.16); color: #ff7a92; border: 1px solid var(--red); }
+    .res-pill.PENDING { background: rgba(255, 196, 61, 0.12); color: var(--gold); border: 1px solid var(--border); }
+    .res-pill.UNVERIFIED { background: rgba(114, 96, 120, 0.2); color: var(--muted); }
+    .setting-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.06); }
+    .setting-row:last-child { border-bottom: 0; }
+    .setting-row b { display: block; font-size: 13px; }
+    .setting-row small { display: block; font-size: 10.5px; color: var(--muted); }
+    .toggle { width: 44px; height: 24px; border-radius: 999px; background: #1d1424; border: 1px solid var(--border); position: relative; cursor: pointer; flex-shrink: 0; }
+    .toggle::after { content: ""; position: absolute; top: 2px; left: 2px; width: 18px; height: 18px; border-radius: 50%; background: var(--muted); transition: transform 0.2s ease, background 0.2s ease; }
+    .toggle.on { background: rgba(255, 123, 0, 0.35); border-color: var(--gold); }
+    .toggle.on::after { transform: translateX(20px); background: var(--gold); }
+    .bottom-nav { position: fixed; left: 50%; bottom: 0; transform: translateX(-50%); width: 100%; max-width: 450px; height: calc(var(--nav-h) + env(safe-area-inset-bottom)); padding: 6px 8px calc(6px + env(safe-area-inset-bottom)); background: #0d0810; border-top: 1px solid var(--border-strong); display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; z-index: 40; }
+    .nav-btn { border: 0; background: transparent; color: var(--dim); border-radius: 11px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 10px; font-weight: 800; cursor: pointer; }
+    .nav-btn.active { color: var(--gold); background: rgba(255, 123, 0, 0.14); }
+    .modal-overlay { position: fixed; inset: 0; z-index: 100; background: rgba(0, 0, 0, 0.84); display: none; align-items: center; justify-content: center; padding: 16px; }
+    .modal-overlay.show { display: flex; }
+    .modal-card { width: 100%; max-width: 340px; border-radius: 22px; overflow: hidden; border: 2px solid var(--gold); background: #140b18; text-align: center; box-shadow: 0 18px 45px rgba(0, 0, 0, 0.85); animation: popupPop 0.36s cubic-bezier(0.16, 1, 0.3, 1) both; }
+    .modal-card.WIN { border-color: var(--green); }
+    .modal-card.JACKPOT { border-color: var(--gold); }
+    @keyframes popupPop { 0% { opacity: 0; transform: translateY(24px) scale(0.86); } 70% { opacity: 1; transform: translateY(-3px) scale(1.02); } 100% { opacity: 1; transform: translateY(0) scale(1); } }
+    .popup-media-box { position: relative; width: 100%; height: 205px; background: #0a050d; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+    .popup-media-box video, .popup-media-box img { width: 100%; height: 100%; object-fit: cover; display: none; }
+    .popup-fallback-icon { font-size: 56px; }
+    .popup-mute-btn { position: absolute; top: 8px; right: 8px; z-index: 4; border: 1px solid var(--border-strong); background: rgba(0, 0, 0, 0.7); color: var(--gold); border-radius: 999px; padding: 4px 10px; font-size: 11px; font-weight: 800; cursor: pointer; display: none; }
+    .popup-content { padding: 15px; }
+    .popup-title { font-size: 28px; font-weight: 900; letter-spacing: 2px; color: var(--gold); }
+    .modal-card.WIN .popup-title { color: var(--green); }
+    .popup-desc { font-size: 13px; color: var(--text); margin: 6px 0 14px; line-height: 1.45; }
+    .toast { position: fixed; top: 14px; left: 50%; transform: translateX(-50%); z-index: 120; padding: 8px 15px; border-radius: 999px; background: #1c1022; border: 1px solid var(--gold); color: var(--gold); font-size: 11px; font-weight: 800; white-space: nowrap; }
+  </style>
+</head>
+<body>
+  <input type="file" id="videoUploadInput" accept="video/*" style="display:none">
+  <input type="file" id="photoUploadInput" accept="image/*" style="display:none">
+  <input type="file" id="importMindInput" accept=".json,application/json" style="display:none">
+
+  <main class="app">
+    <header class="topbar">
+      <div class="brand-left">
+        <div class="brand-icon">⚡</div>
+        <div>
+          <div class="brand-title">WINGO 1M • AI MIND</div>
+          <div class="brand-sub">4-CORE ADAPTIVE ENGINE</div>
+        </div>
+      </div>
+      <div class="top-pills">
+        <span class="pill" id="learnedPill">🧠 0</span>
+        <span class="pill"><span class="dot" id="apiDot"></span><span id="apiDotText">SYNC</span></span>
+      </div>
+    </header>
+
+    <section class="tab-page active" id="tab-predict">
+      <div class="stack">
+        <div class="card period-card">
+          <div>
+            <div class="eyebrow">WINGO 1MIN • NEXT PERIOD</div>
+            <div class="period-val" id="periodNum">WAITING API...</div>
+            <div class="sync-msg" id="syncStatusText">Connecting to live 1M feed...</div>
+          </div>
+          <div class="timer-wrap">
+            <svg viewBox="0 0 68 68">
+              <circle class="timer-bg" cx="34" cy="34" r="29"></circle>
+              <circle class="timer-fg" id="timerBar" cx="34" cy="34" r="29"></circle>
+            </svg>
+            <div class="timer-text"><b id="timerSecs">00:60</b><span>1M</span></div>
+          </div>
+        </div>
+
+        <div class="pred-stage">
+          <video class="pred-bg-media" id="predBgVideo" autoplay loop muted playsinline></video>
+          <img class="pred-bg-media" id="predBgPhoto" alt="">
+          <div class="pred-scrim"></div>
+          <div class="pred-fg">
+            <div class="pred-meta">
+              <span class="tag" id="levelBadge">LEVEL 1</span>
+              <div class="meta-right">
+                <button type="button" class="sound-chip" id="bgSoundBtn" style="display:none;">🔇</button>
+                <span class="tag" id="colorBadge">WAIT</span>
+              </div>
+            </div>
+            <div class="eyebrow" style="color:#ffe4b5;">AI MIND PREDICTION</div>
+            <div class="main-signal WAIT" id="mainSignalText">WAITING</div>
+            <div class="balls-row">
+              <div class="ball ball-wait" id="ball1">-</div>
+              <div class="ball ball-wait" id="ball2">-</div>
+            </div>
+            <div class="conf-box">
+              <div class="conf-head"><span>AI CONFIDENCE</span><b id="confPercent">0%</b></div>
+              <div class="bar-track"><div class="bar-fill" id="confBarFill"></div></div>
+            </div>
+            <button type="button" class="btn-primary" id="copySignalBtn">COPY SIGNAL</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span class="eyebrow">RECENT 1M RESULTS</span>
+            <span class="eyebrow" id="drawsCountTag" style="color:var(--gold);">0 DRAWS</span>
+          </div>
+          <div class="strip-row" id="recentStrip">
+            <div style="font-size:11px;color:var(--muted);padding:6px 0;">Loading live 1M results...</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="tab-page" id="tab-aimind">
+      <div class="stack">
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <span class="eyebrow">AI MIND AUTO-LEARN</span>
+            <button type="button" class="toggle on" id="toggleAutoLearnQuick"></button>
+          </div>
+          <div class="stats-3">
+            <div class="mini-stat"><small>LEARNED</small><b id="aiLearnedCount">0</b></div>
+            <div class="mini-stat"><small>ACCURACY</small><b id="aiMindAcc" style="color:var(--green);">0.0%</b></div>
+            <div class="mini-stat"><small>CUSTOM</small><b id="aiCustomCount">0</b></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="eyebrow" style="margin-bottom:6px;">ACTIVE CORES (AUTO-WEIGHTED)</div>
+          <div id="enginesList"></div>
+        </div>
+
+        <div class="card">
+          <div class="eyebrow" style="margin-bottom:6px;">LEARNING LOG (LAST FIXES)</div>
+          <div class="lesson-log" id="lessonLogBox"><div>Watching live 1M draws...</div></div>
+        </div>
+
+        <div class="card" style="border-color:var(--border-strong);">
+          <div class="eyebrow" style="color:var(--gold);margin-bottom:6px;">ADD NEW LOGIC (15–20 BET CHECK)</div>
+          <div class="btn-grid-2" style="margin-bottom:8px;">
+            <input type="text" class="field-input" id="logicNameInput" placeholder="Logic Name">
+            <select class="field-input" id="sandboxBetsSelect">
+              <option value="15">Check 15 Bets</option>
+              <option value="20" selected>Check 20 Bets</option>
+              <option value="30">Check 30 Bets</option>
+            </select>
+          </div>
+          <textarea class="field-textarea" id="logicCodeInput" placeholder="Paste JS logic here (nums = [latest, prev...])"></textarea>
+          <div class="btn-grid-2" style="margin-top:8px;">
+            <button type="button" class="btn-sec" id="loadSampleLogicBtn">SAMPLE LOGIC</button>
+            <button type="button" class="btn-primary" id="runSandboxBtn">CHECK 20 BETS</button>
+          </div>
+          <div class="sandbox-result" id="sandboxResultBox">
+            <div class="verdict-banner PASS" id="sandboxVerdict">RECOMMEND ADD</div>
+            <div id="sandboxMetrics" style="line-height:1.55;color:var(--text);"></div>
+            <button type="button" class="btn-primary" id="mergeCustomLogicBtn" style="margin-top:9px;">ADD TO AI MIND</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="eyebrow" style="margin-bottom:8px;">GITHUB CLOUD SYNC &amp; BACKUP</div>
+          <input type="text" class="field-input" id="cloudUrlInput" placeholder="Paste GitHub Raw brain.json URL" style="margin-bottom:8px;">
+          <button type="button" class="btn-primary" id="pullCloudBtn" style="margin-bottom:8px;">SYNC TRAINED BRAIN FROM GITHUB</button>
+          <div class="btn-grid-2">
+            <button type="button" class="btn-sec" id="exportMindBtn">EXPORT .JSON</button>
+            <button type="button" class="btn-sec" id="copyMindBtn">COPY JSON</button>
+          </div>
+          <button type="button" class="btn-sec" id="importMindBtn" style="margin-top:8px;">IMPORT AI MIND (.JSON)</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="tab-page" id="tab-history">
+      <div class="stack">
+        <div class="stats-3">
+          <div class="mini-stat"><small>WIN RATE</small><b id="histAcc" style="color:var(--green);">0.0%</b></div>
+          <div class="mini-stat"><small>JACKPOT</small><b id="histJpCount">0</b></div>
+          <div class="mini-stat"><small>STREAK</small><b id="histStreak">0</b></div>
+        </div>
+        <div class="card">
+          <div class="filter-row">
+            <div style="display:flex;gap:5px;flex-wrap:wrap;">
+              <button type="button" class="f-btn active" data-hres="ALL">ALL</button>
+              <button type="button" class="f-btn" data-hres="WIN">WIN</button>
+              <button type="button" class="f-btn" data-hres="JACKPOT">JACKPOT</button>
+              <button type="button" class="f-btn" data-hres="LOSS">LOSS</button>
+            </div>
+            <button type="button" class="f-btn" id="clearHistBtn" style="color:#ff7a92;border-color:rgba(255,51,85,0.45);">CLEAR</button>
+          </div>
+        </div>
+        <div class="card" style="padding:10px;overflow-x:auto;">
+          <table>
+            <thead><tr><th>PERIOD</th><th>LVL</th><th>PRED</th><th>ACTUAL</th><th>RESULT</th></tr></thead>
+            <tbody id="historyBody"><tr><td colspan="5" style="color:var(--muted);padding:18px;">No evaluated rounds yet.</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="tab-page" id="tab-media">
+      <div class="stack">
+        <div class="card" style="border-color:var(--border-strong);">
+          <div class="eyebrow" style="color:var(--gold);margin-bottom:6px;">BACKGROUND &amp; WIN/JACKPOT VIDEO</div>
+          <div style="font-size:11.5px;color:var(--muted);margin-bottom:10px;">Select your video once — plays behind Prediction card and in WIN / JACKPOT popup with sound.</div>
+          <div class="btn-grid-2">
+            <button type="button" class="btn-primary" id="pickVideoBtn">SELECT VIDEO</button>
+            <button type="button" class="btn-sec danger" id="clearVideoBtn">CLEAR VIDEO</button>
+          </div>
+          <div class="btn-grid-2" style="margin-top:8px;">
+            <button type="button" class="btn-sec" id="pickPhotoBtn">OPTIONAL PHOTO</button>
+            <button type="button" class="btn-sec danger" id="clearPhotoBtn">CLEAR PHOTO</button>
+          </div>
+          <div id="mediaStatusLabel" style="margin-top:8px;font-size:11px;color:var(--green);font-weight:700;"></div>
+        </div>
+        <div class="card">
+          <div class="eyebrow" style="margin-bottom:4px;">SETTINGS</div>
+          <div class="setting-row"><div><b>Video Sound</b><small>Play video audio (unmutes on first tap)</small></div><button type="button" class="toggle on" id="toggleVideoSound"></button></div>
+          <div class="setting-row"><div><b>Win / Jackpot Popup</b><small>Show animated popup with your video</small></div><button type="button" class="toggle on" id="togglePopup"></button></div>
+          <div class="setting-row"><div><b>Popup Chime</b><small>Play tone if no video is set</small></div><button type="button" class="toggle on" id="toggleSound"></button></div>
+          <div class="setting-row"><div><b>Background Auto-Sync</b><small>Keep syncing live 1M draws continuously</small></div><button type="button" class="toggle on" id="toggleBgSync"></button></div>
+          <button type="button" class="btn-sec danger" id="resetMindBtn" style="margin-top:10px;">RESET AI MIND WEIGHTS</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav">
+    <button type="button" class="nav-btn active" data-tab="predict"><span>🎯</span><span>PREDICT</span></button>
+    <button type="button" class="nav-btn" data-tab="aimind"><span>🧠</span><span>AI MIND</span></button>
+    <button type="button" class="nav-btn" data-tab="history"><span>📜</span><span>HISTORY</span></button>
+    <button type="button" class="nav-btn" data-tab="media"><span>🎬</span><span>MEDIA</span></button>
+  </nav>
+
+  <div class="modal-overlay" id="popupOverlay">
+    <div class="modal-card WIN" id="popupCard">
+      <div class="popup-media-box">
+        <video id="popupVideo" autoplay loop muted playsinline></video>
+        <img id="popupPhoto" alt="">
+        <span class="popup-fallback-icon" id="popupFallback">🏆</span>
+        <button type="button" class="popup-mute-btn" id="popupMuteBtn">🔊</button>
+      </div>
+      <div class="popup-content">
+        <div class="eyebrow" id="popupSubTag" style="margin-bottom:4px;">WINGO 1MIN • AI MIND</div>
+        <div class="popup-title" id="popupTitle">WIN</div>
+        <div class="popup-desc" id="popupDesc">Period #0000 verified</div>
+        <button type="button" class="btn-primary" id="popupCloseBtn">CONTINUE</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    'use strict';
+
+    const memFallback = new Map();
+    const Store = {
+      get(k, fb) { try { const r = localStorage.getItem(k); if (r !== null) return JSON.parse(r); } catch (_) {} return memFallback.has(k) ? memFallback.get(k) : fb; },
+      set(k, v) { memFallback.set(k, v); try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} }
+    };
+
+    const MediaDB = (() => {
+      const DB_NAME = 'Wingo1MAiMindMedia_v1', STORE = 'files'; let dbp = null;
+      function open() {
+        if (dbp) return dbp;
+        dbp = new Promise(res => {
+          try {
+            if (!window.indexedDB) return res(null);
+            const r = indexedDB.open(DB_NAME, 1);
+            r.onupgradeneeded = () => { if (!r.result.objectStoreNames.contains(STORE)) r.result.createObjectStore(STORE); };
+            r.onsuccess = () => res(r.result); r.onerror = () => res(null);
+          } catch (_) { res(null); }
+        });
+        return dbp;
+      }
+      async function put(k, v) {
+        const db = await open(); if (!db) return false;
+        return new Promise(res => { try { const tx = db.transaction(STORE, 'readwrite'); tx.objectStore(STORE).put(v, k); tx.oncomplete = () => res(true); tx.onerror = () => res(false); } catch (_) { res(false); } });
+      }
+      async function get(k) {
+        const db = await open(); if (!db) return null;
+        return new Promise(res => { try { const tx = db.transaction(STORE, 'readonly'); const req = tx.objectStore(STORE).get(k); req.onsuccess = () => res(req.result ?? null); req.onerror = () => res(null); } catch (_) { res(null); } });
+      }
+      async function del(k) {
+        const db = await open(); if (!db) return true;
+        return new Promise(res => { try { const tx = db.transaction(STORE, 'readwrite'); tx.objectStore(STORE).delete(k); tx.oncomplete = () => res(true); tx.onerror = () => res(false); } catch (_) { res(false); } });
+      }
+      return { put, get, del };
+    })();
+
+    let videoObjUrl = null, photoObjUrl = null, hasMainVideo = false, userGestureUnlocked = false;
+
+    function syncVideoAudioState() {
+      const predVid = document.getElementById('predBgVideo'), popVid = document.getElementById('popupVideo');
+      const bgBtn = document.getElementById('bgSoundBtn'), popBtn = document.getElementById('popupMuteBtn');
+      const popupOpen = document.getElementById('popupOverlay').classList.contains('show');
+      if (!hasMainVideo) { bgBtn.style.display = 'none'; popBtn.style.display = 'none'; return; }
+      bgBtn.style.display = 'inline-flex'; popBtn.style.display = 'inline-block';
+      const wantSound = !!settings.videoSound && userGestureUnlocked;
+      if (popupOpen) { predVid.muted = true; popVid.muted = !wantSound; popVid.volume = 1.0; }
+      else { popVid.muted = true; predVid.muted = !wantSound; predVid.volume = 1.0; }
+      const icon = wantSound ? '🔊' : '🔇';
+      bgBtn.textContent = icon; popBtn.textContent = icon;
+    }
+
+    function unlockAudioOnGesture() {
+      if (userGestureUnlocked) return;
+      userGestureUnlocked = true;
+      const predVid = document.getElementById('predBgVideo');
+      if (hasMainVideo && predVid.src) { predVid.muted = !settings.videoSound; predVid.volume = 1.0; predVid.play().catch(() => {}); }
+      syncVideoAudioState();
+    }
+    ['pointerdown', 'touchend', 'click'].forEach(ev => document.addEventListener(ev, unlockAudioOnGesture, { passive: true }));
+
+    async function refreshMediaLayers() {
+      const videoBlob = await MediaDB.get('mainVideo'), photoData = await MediaDB.get('winPhoto');
+      const predVid = document.getElementById('predBgVideo'), predPic = document.getElementById('predBgPhoto');
+      const popVid = document.getElementById('popupVideo'), popPic = document.getElementById('popupPhoto');
+      const popFb = document.getElementById('popupFallback'), statusLbl = document.getElementById('mediaStatusLabel');
+
+      if (videoObjUrl) { URL.revokeObjectURL(videoObjUrl); videoObjUrl = null; }
+      if (photoObjUrl) { URL.revokeObjectURL(photoObjUrl); photoObjUrl = null; }
+      hasMainVideo = !!videoBlob;
+
+      if (videoBlob) {
+        videoObjUrl = URL.createObjectURL(videoBlob);
+        predVid.src = videoObjUrl; predVid.style.display = 'block';
+        predVid.muted = !(settings.videoSound && userGestureUnlocked); predVid.volume = 1.0;
+        predVid.play().catch(() => { predVid.muted = true; predVid.play().catch(() => {}); });
+        popVid.src = videoObjUrl; popVid.style.display = 'block'; popVid.muted = true;
+        popPic.style.display = 'none'; popFb.style.display = 'none'; predPic.style.display = 'none';
+      } else {
+        predVid.pause(); predVid.removeAttribute('src'); predVid.style.display = 'none';
+        popVid.pause(); popVid.removeAttribute('src'); popVid.style.display = 'none';
+      }
+
+      if (photoData) {
+        photoObjUrl = photoData instanceof Blob ? URL.createObjectURL(photoData) : photoData;
+        if (!videoBlob) { predPic.src = photoObjUrl; predPic.style.display = 'block'; popPic.src = photoObjUrl; popPic.style.display = 'block'; popFb.style.display = 'none'; }
+      } else if (!videoBlob) { predPic.style.display = 'none'; popPic.style.display = 'none'; popFb.style.display = 'block'; }
+
+      syncVideoAudioState();
+      statusLbl.textContent = videoBlob ? '✓ Video active (Background + Popup Sound)' : (photoData ? '✓ Backup photo active' : 'No video selected yet.');
+    }
+
+    const API_1M = 'https://draw.ar-lottery01.com/WinGo/WinGo_1M/GetHistoryIssuePage.json?pageNo=1&pageSize=100';
+    const KEYS = { SETTINGS: 'wingo1m_v3_settings', MIND: 'wingo1m_v3_mind', HISTORY: 'wingo1m_v3_history', DRAWS: 'wingo1m_v3_draws' };
+
+    const settings = Object.assign({
+      videoSound: true, popup: true, sound: true, autoLearn: true, bgSync: true,
+      cloudUrl: location.hostname.endsWith('github.io') ? './brain.json' : ''
+    }, Store.get(KEYS.SETTINGS, {}));
+
+    function defaultBrain() {
+      return {
+        learnedRounds: 0, mindWins: 0, mindLosses: 0, mindJackpots: 0, currentLevel: 1, consecutiveLosses: 0, lastLearnedIssue: '',
+        weights: { core_1: 1.15, core_2: 1.10, core_3: 1.05, core_4: 1.12 },
+        stats: {
+          core_1: { name: 'CORE-1 (Balanced AI)', w: 0, l: 0, jp: 0, streak: 0 },
+          core_2: { name: 'CORE-2 (Trend AI)',    w: 0, l: 0, jp: 0, streak: 0 },
+          core_3: { name: 'CORE-3 (Pattern AI)',  w: 0, l: 0, jp: 0, streak: 0 },
+          core_4: { name: 'CORE-4 (1M Cycle AI)', w: 0, l: 0, jp: 0, streak: 0 }
+        },
+        digitBigProb: Array.from({ length: 10 }, () => ({ b: 1, s: 1 })),
+        pairBigProb: { BB: { b: 1, s: 1 }, BS: { b: 1, s: 1 }, SB: { b: 1, s: 1 }, SS: { b: 1, s: 1 } },
+        customLogics: [], lessons: []
+      };
+    }
+
+    let brain = Object.assign(defaultBrain(), Store.get(KEYS.MIND, {}));
+    if (!brain.digitBigProb || brain.digitBigProb.length !== 10) brain.digitBigProb = defaultBrain().digitBigProb;
+    if (!brain.pairBigProb) brain.pairBigProb = defaultBrain().pairBigProb;
+    if (!Array.isArray(brain.customLogics)) brain.customLogics = [];
+    if (!Array.isArray(brain.lessons)) brain.lessons = [];
+
+    let historyList = Store.get(KEYS.HISTORY, []); if (!Array.isArray(historyList)) historyList = [];
+    let draws1M = Store.get(KEYS.DRAWS, []); if (!Array.isArray(draws1M)) draws1M = [];
+
+    let apiStatus = 'reconnecting', apiError = '', histFilter = 'ALL';
+    let clearArmedUntil = 0, resetMindArmedUntil = 0, lastSandboxCandidate = null;
+
+    function saveSettings() { Store.set(KEYS.SETTINGS, settings); }
+    function saveBrain() { Store.set(KEYS.MIND, brain); }
+    function saveHistory() { if (historyList.length > 250) historyList.length = 250; Store.set(KEYS.HISTORY, historyList); }
+    function saveDraws() { Store.set(KEYS.DRAWS, draws1M.slice(0, 120)); }
+
+    function pickPoolNums(newestFirst, size, level = 1) {
+      const pool = size === 'BIG' ? [5, 6, 7, 8, 9] : [0, 1, 2, 3, 4];
+      const freq = new Map(pool.map(d => [d, 0]));
+      const span = Math.min(30, newestFirst.length);
+      for (let i = 0; i < span; i++) {
+        const d = newestFirst[i];
+        if (freq.has(d)) freq.set(d, freq.get(d) + Math.pow(level === 3 ? 1.35 : 1.18, span - i));
+      }
+      return [...freq.entries()].sort((a, b) => b[1] - a[1]).slice(0, 2).map(x => x[0]);
+    }
+
+    function runCore1(newestFirst) {
+      const numbers = newestFirst.slice().reverse();
+      if (numbers.length < 8) {
+        const sz = newestFirst[0] >= 5 ? 'SMALL' : 'BIG';
+        return { size: sz, nums: pickPoolNums(newestFirst, sz), conf: 58 };
+      }
+      const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+      const logit = p => Math.log(p / (1 - p));
+      const sigmoid = x => 1 / (1 + Math.exp(-x));
+      const sum = a => a.reduce((acc, v) => acc + v, 0);
+      const norm = a => { const s = sum(a); return a.map(x => x / s); };
+      const softmax = lw => { const m = Math.max(...lw), e = lw.map(l => Math.exp(l - m)), s = sum(e); return e.map(x => x / s); };
+      const freqShort = s => { const w = s.slice(-30); return (sum(w) + 3) / (w.length + 6); };
+      const momentum = s => { const w = s.slice(-12); let n = 1, d = 2; for (let i = 0; i < w.length; i++) { const wt = Math.pow(0.5, (w.length - 1 - i) / 3); n += wt * w[i]; d += wt; } return n / d; };
+      const markov = (s, k) => {
+        const w = s.slice(-80); if (w.length <= k + 1) return 0.5;
+        const ctx = w.slice(-k); let c = 0, b = 0;
+        for (let i = k; i < w.length; i++) { let ok = true; for (let j = 0; j < k; j++) if (w[i - k + j] !== ctx[j]) { ok = false; break; } if (ok) { c++; b += w[i]; } }
+        return (b + 1.5) / (c + 3);
+      };
+      const patternMemory = s => {
+        const w = s.slice(-100); let num = 0, den = 0;
+        for (const m of [2, 3, 4]) {
+          if (w.length <= m + 1) continue;
+          const tail = w.slice(-m); let b = 0, c = 0;
+          for (let i = m; i < w.length; i++) { let ok = true; for (let j = 0; j < m; j++) if (w[i - m + j] !== tail[j]) { ok = false; break; } if (ok) { const wt = Math.pow(0.5, (w.length - 1 - i) / 25); c += wt; b += wt * w[i]; } }
+          const p = (b + 1.5) / (c + 3), tr = c / (c + 3); num += m * tr * p; den += m * tr;
+        }
+        return (num + 0.25) / (den + 0.5);
+      };
+      const streakHazard = s => {
+        const w = s.slice(-150); if (w.length < 8) return 0.5;
+        const runs = []; let len = 1;
+        for (let i = 1; i < w.length; i++) { if (w[i] === w[i - 1]) len++; else { runs.push(len); len = 1; } }
+        const k = len, cur = w[w.length - 1]; let r = 0, c = 0;
+        for (const x of runs) { if (x >= k) r++; if (x >= k + 1) c++; }
+        let pc = (c + 1) / (r + 2);
+        if (k >= 3) pc = Math.min(pc, 0.32);
+        return cur ? pc : 1 - pc;
+      };
+      const meanRev = s => {
+        const r = s.slice(-8); if (r.length < 4) return 0.5;
+        const rate = sum(r) / r.length, z = (rate - 0.5) / Math.sqrt(0.25 / r.length);
+        return clamp(0.5 - 0.22 * Math.tanh(z / 1.2), 0.12, 0.88);
+      };
+      const SIZE_SIGS = [freqShort, momentum, s => markov(s, 1), s => markov(s, 2), patternMemory, streakHazard, meanRev];
+      const digitFreq = n => { const c = new Array(10).fill(1); for (const x of n.slice(-60)) c[x]++; return norm(c); };
+      const digitHeat = n => { const w = n.slice(-24), c = new Array(10).fill(0.6); for (let i = 0; i < w.length; i++) c[w[i]] += Math.pow(0.5, (w.length - 1 - i) / 7); return norm(c); };
+      const digitTrans = n => { const w = n.slice(-120), last = w[w.length - 1], c = new Array(10).fill(0.5); for (let i = 1; i < w.length; i++) if (w[i - 1] === last) c[w[i]]++; return norm(c); };
+      const digitGap = n => { const g = new Array(10).fill(-1); for (let i = n.length - 1; i >= 0; i--) if (g[n[i]] < 0) g[n[i]] = n.length - 1 - i; return norm(g.map(x => 1 + Math.min(x < 0 ? 30 : x, 30) / 8)); };
+      const NUM_SIGS = [digitFreq, digitHeat, digitTrans, digitGap];
+
+      const seq = numbers.map(n => n >= 5 ? 1 : 0);
+      const start = Math.max(Math.min(15, Math.max(5, Math.floor(numbers.length / 2))), numbers.length - 40);
+      const sLog = new Array(SIZE_SIGS.length).fill(0), nLog = new Array(NUM_SIGS.length).fill(0);
+      let steps = 0, sizeHits = 0;
+
+      for (let t = start; t < numbers.length; t++) {
+        const sH = seq.slice(0, t), nH = numbers.slice(0, t), y = seq[t], yd = numbers[t];
+        const ps = SIZE_SIGS.map(fn => clamp(fn(sH), 0.05, 0.95)), ds = NUM_SIGS.map(fn => fn(nH)), sw = softmax(sLog);
+        let x = 0; for (let j = 0; j < ps.length; j++) x += sw[j] * logit(ps[j]);
+        steps++; if ((sigmoid(x) >= 0.5 ? 1 : 0) === y) sizeHits++;
+        for (let j = 0; j < ps.length; j++) sLog[j] = clamp(0.9 * (sLog[j] + 0.35 * (Math.log(y ? ps[j] : 1 - ps[j]) - Math.log(0.5))), -2.2, 2.2);
+        for (let j = 0; j < ds.length; j++) nLog[j] = clamp(0.9 * (nLog[j] + 0.35 * (Math.log(ds[j][yd]) - Math.log(0.1))), -2.2, 2.2);
+      }
+
+      const sw = softmax(sLog), nw = softmax(nLog);
+      const ps = SIZE_SIGS.map(fn => clamp(fn(seq), 0.05, 0.95));
+      let x = 0; for (let j = 0; j < ps.length; j++) x += sw[j] * logit(ps[j]);
+      const pRaw = sigmoid(x), shrink = clamp(0.55 + (((sizeHits + 8) / (steps + 16)) - 0.5) * 3, 0.4, 1);
+      const pBig = 0.5 + (pRaw - 0.5) * shrink, big = pBig >= 0.5, size = big ? 'BIG' : 'SMALL';
+      const mix = new Array(10).fill(0);
+      NUM_SIGS.forEach((fn, j) => { const d = fn(numbers); for (let k = 0; k < 10; k++) mix[k] += nw[j] * d[k]; });
+      const ranked = (big ? [5, 6, 7, 8, 9] : [0, 1, 2, 3, 4]).sort((a, b) => mix[b] - mix[a]);
+      return { size, nums: ranked.slice(0, 2), conf: Math.round((big ? pBig : 1 - pBig) * 100), mix };
+    }
+
+    function runCore2(newestFirst, level = 1, lastPredSize = null) {
+      const n = newestFirst.length, sizes = newestFirst.map(x => x >= 5 ? 'BIG' : 'SMALL');
+      let bigW = 0, smallW = 0, lb = Math.min(15, n);
+      for (let i = 0; i < lb; i++) { const wt = Math.pow(1.3, lb - i); if (newestFirst[i] >= 5) bigW += wt; else smallW += wt; }
+      const aiDir = bigW >= smallW ? 'BIG' : 'SMALL';
+      let streakLen = 1, streakDir = sizes[0];
+      for (let i = 1; i < Math.min(10, n); i++) { if (sizes[i] === streakDir) streakLen++; else break; }
+      const trendDir = streakLen >= 2 ? streakDir : aiDir;
+      let alt = 0, span = Math.min(10, n - 1);
+      for (let i = 0; i < span; i++) if (sizes[i] !== sizes[i + 1]) alt++;
+      const patternDir = (span > 0 && alt / span >= 0.5) ? (sizes[0] === 'BIG' ? 'SMALL' : 'BIG') : streakDir;
+      const hybridDir = [aiDir, trendDir, patternDir].filter(v => v === 'BIG').length >= 2 ? 'BIG' : 'SMALL';
+      let size = hybridDir;
+      let conf = Math.round((Math.max(bigW, smallW) / Math.max(1e-6, bigW + smallW)) * 100);
+      if (level >= 2 && lastPredSize && streakLen < 3) {
+        size = lastPredSize === 'BIG' ? 'SMALL' : 'BIG';
+        conf = hybridDir === size ? 90 : 82;
+      }
+      return { size, nums: pickPoolNums(newestFirst, size, level), conf };
+    }
+
+    const DIGIT_MAP_3 = { 0: 'BIG', 1: 'SMALL', 2: 'BIG', 3: 'BIG', 4: 'SMALL', 5: 'SMALL', 6: 'BIG', 7: 'BIG', 8: 'SMALL', 9: 'SMALL' };
+    const MODES_3 = ['REVERSAL', 'TREND', 'PATTERN', 'MOMENTUM', 'ALT', 'STREAK', 'FREQ', 'FOREST'];
+    function runCore3(newestFirst, level = 1) {
+      const history = newestFirst.length ? newestFirst : [7, 2, 5, 1, 8, 3, 6, 4, 9, 0];
+      const sizes = history.map(n => n >= 5 ? 'BIG' : 'SMALL'), last = history[0], lastSize = sizes[0];
+      let dirA;
+      if (history.length < 12) dirA = lastSize === 'BIG' ? 'SMALL' : 'BIG';
+      else {
+        const ss = sizes.slice(0, 12).reverse().map(n => n[0]).join('');
+        if (ss.endsWith('BBBBBB')) dirA = 'BIG';
+        else if (ss.endsWith('SSSSSS')) dirA = 'SMALL';
+        else if (ss.endsWith('BSBSBS') || ss.endsWith('SBSBSB')) dirA = ss.endsWith('B') ? 'SMALL' : 'BIG';
+        else if (ss.endsWith('BBSS') || ss.endsWith('SSBB')) dirA = ss.endsWith('S') ? 'BIG' : 'SMALL';
+        else {
+          const big10 = sizes.slice(0, 10).filter(x => x === 'BIG').length;
+          if (big10 >= 8) dirA = 'SMALL';
+          else if (10 - big10 >= 8) dirA = 'BIG';
+          else {
+            const m = MODES_3[(history[0] + history[1] + history[2]) % MODES_3.length];
+            if (m === 'TREND') dirA = sizes.slice(0, 5).filter(x => x === 'BIG').length >= 3 ? 'BIG' : 'SMALL';
+            else if (m === 'FREQ') dirA = big10 >= 5 ? 'BIG' : 'SMALL';
+            else dirA = lastSize === 'BIG' ? 'SMALL' : 'BIG';
+          }
+        }
+      }
+      const rRatio = sizes.slice(0, 6).filter(s => s === 'BIG').length / Math.min(6, sizes.length);
+      let streak = 1; for (let i = 1; i < sizes.length; i++) { if (sizes[i] === sizes[0]) streak++; else break; }
+      const dirB = streak >= 3 ? sizes[0] : (rRatio > 0.65 ? 'BIG' : rRatio < 0.35 ? 'SMALL' : (history.slice(0, 5).reduce((a, b) => a + b, 0) / Math.min(5, history.length) >= 4.5 ? 'BIG' : 'SMALL'));
+      const votes = [dirA, dirB, DIGIT_MAP_3[last] || 'BIG'];
+      const size = votes.filter(v => v === 'BIG').length >= 2 ? 'BIG' : 'SMALL';
+      return { size, nums: pickPoolNums(history, size, level), conf: votes.filter(v => v === size).length === 3 ? 86 : 69 };
+    }
+
+    function runCore4(newestFirst, brainRef) {
+      const n = newestFirst.length, last = newestFirst[0], sizes = newestFirst.map(x => x >= 5 ? 'B' : 'S');
+      const dStat = brainRef.digitBigProb[last] || { b: 1, s: 1 };
+      let pBig = dStat.b / (dStat.b + dStat.s);
+      if (n >= 2) {
+        const pStat = brainRef.pairBigProb[sizes[1] + sizes[0]] || { b: 1, s: 1 };
+        pBig = 0.55 * (pStat.b / (pStat.b + pStat.s)) + 0.45 * pBig;
+      }
+      if (n >= 10) {
+        const tail3 = sizes[2] + sizes[1] + sizes[0]; let hits = 0, bigNext = 0;
+        for (let i = 1; i <= Math.min(60, n - 1) - 2; i++) {
+          if (sizes[i + 2] + sizes[i + 1] + sizes[i] === tail3) { hits++; if (sizes[i - 1] === 'B') bigNext++; }
+        }
+        pBig = 0.6 * pBig + 0.4 * ((bigNext + 1.5) / (hits + 3));
+      }
+      let streak = 1; for (let i = 1; i < Math.min(8, n); i++) { if (sizes[i] === sizes[0]) streak++; else break; }
+      if (streak >= 3) pBig = sizes[0] === 'B' ? Math.max(pBig, 0.62) : Math.min(pBig, 0.38);
+      let flips = 0, fSpan = Math.min(5, n - 1);
+      for (let i = 0; i < fSpan; i++) if (sizes[i] !== sizes[i + 1]) flips++;
+      if (fSpan >= 4 && flips >= 4) pBig = sizes[0] === 'B' ? Math.min(pBig, 0.38) : Math.max(pBig, 0.62);
+
+      const size = pBig >= 0.5 ? 'BIG' : 'SMALL', pool = size === 'BIG' ? [5, 6, 7, 8, 9] : [0, 1, 2, 3, 4];
+      const gap = Array(10).fill(30);
+      for (let i = 0; i < Math.min(30, n); i++) if (gap[newestFirst[i]] === 30) gap[newestFirst[i]] = i;
+      const nums = pool.slice().sort((a, b) => gap[b] - gap[a]).slice(0, 2);
+      return { size, nums, conf: Math.min(93, Math.max(54, Math.round(Math.max(pBig, 1 - pBig) * 100))) };
+    }
+
+    function compileCustomLogic(rawCode) {
+      const code = String(rawCode || '').trim();
+      if (!code) throw new Error('Paste a logic or JSON map first.');
+      if (code.startsWith('{') && code.endsWith('}')) {
+        const map = JSON.parse(code);
+        return (nums) => {
+          const entry = map[nums[0]] ?? map[String(nums[0])];
+          if (!entry) return { size: nums[0] >= 5 ? 'SMALL' : 'BIG' };
+          return typeof entry === 'string' ? { size: entry.toUpperCase().includes('S') ? 'SMALL' : 'BIG' } : entry;
+        };
+      }
+      const fnNameMatch = code.match(/function\s+([a-zA-Z_$][0-9a-zA-Z_$]*)\s*\(/);
+      if (fnNameMatch) {
+        const f = new Function('nums', 'history', 'level', `${code}\nreturn ${fnNameMatch[1]}(nums, history, level);`);
+        return (nums, level) => f(nums, nums, level);
+      }
+      if (/^(?:\(?[a-zA-Z_$][\w$,\s]*\)?\s*=>)/.test(code)) {
+        const u = new Function('return (' + code + ');')();
+        return (nums, level) => u(nums, level);
+      }
+      const f = new Function('nums', 'history', 'level', code);
+      return (nums, level) => f(nums, nums, level);
+    }
+
+    function normalizeLogicOutput(out, newestFirst, level) {
+      let size = 'BIG', nums = null;
+      if (typeof out === 'string') size = out.toUpperCase().includes('SMALL') ? 'SMALL' : 'BIG';
+      else if (out && typeof out === 'object') {
+        const s = String(out.size || out.prediction || out.pred || out.signal || 'BIG').toUpperCase();
+        size = s.includes('SMALL') ? 'SMALL' : 'BIG';
+        if (Array.isArray(out.nums)) nums = out.nums.map(x => parseInt(x, 10)).filter(x => Number.isInteger(x) && x >= 0 && x <= 9);
+      }
+      if (!nums || !nums.length) nums = pickPoolNums(newestFirst, size, level);
+      if (nums.length === 1) {
+        const fb = pickPoolNums(newestFirst, size, level).find(d => d !== nums[0]);
+        if (fb !== undefined) nums.push(fb);
+      }
+      return { size, nums: nums.slice(0, 2) };
+    }
+
+    function runSandboxVerification(code, name, betsRequested) {
+      const fn = compileCustomLogic(code);
+      if (draws1M.length < 10) throw new Error('Wait for live 1M draws to load.');
+      const chrono = draws1M.slice().reverse();
+      const maxTest = Math.max(5, Math.min(betsRequested, chrono.length - 5));
+      const startIdx = chrono.length - maxTest;
+      let wins = 0, losses = 0, jackpots = 0, level = 1, maxLevel = 1;
+      const lvlHits = { 1: 0, 2: 0, 3: 0, '4+': 0 };
+      const t0 = performance.now();
+
+      for (let i = startIdx; i < chrono.length; i++) {
+        const subNewest = chrono.slice(0, i).reverse().map(d => d.number);
+        const actual = chrono[i].number, actualSize = actual >= 5 ? 'BIG' : 'SMALL';
+        const norm = normalizeLogicOutput(fn(subNewest, level), subNewest, level);
+        const isJp = norm.nums.includes(actual), isWin = norm.size === actualSize;
+        if (isJp) jackpots++;
+        if (isWin || isJp) { wins++; if (level >= 4) lvlHits['4+']++; else lvlHits[level]++; level = 1; }
+        else { losses++; level++; if (level > maxLevel) maxLevel = level; }
+        if (performance.now() - t0 > 350) throw new Error('Logic too slow');
+      }
+
+      const winRate = (wins / maxTest) * 100;
+      let verdict = 'FAIL', verdictMsg = `DO NOT ADD ❌ (${winRate.toFixed(1)}% Win, Max L${maxLevel})`;
+      if (winRate >= 55 && maxLevel <= 3) { verdict = 'PASS'; verdictMsg = `RECOMMEND ADD ✅ (${winRate.toFixed(1)}% Win, Max L${maxLevel} Safe)`; }
+      else if (winRate >= 50 && maxLevel <= 4) { verdict = 'WARN'; verdictMsg = `CAUTION ⚠️ (${winRate.toFixed(1)}% Win, Max L${maxLevel})`; }
+
+      return { id: 'custom_' + Date.now(), name: (name || '').trim() || ('Custom #' + (brain.customLogics.length + 1)), code: code.trim(), betsTested: maxTest, wins, losses, jackpots, winRate, maxLevel, lvlHits, verdict, verdictMsg };
+    }
+
+    function evaluateAllEngines(newestFirst, level = 1, lastPredSize = null) {
+      const out = {
+        core_1: runCore1(newestFirst),
+        core_2: runCore2(newestFirst, level, lastPredSize),
+        core_3: runCore3(newestFirst, level),
+        core_4: runCore4(newestFirst, brain)
+      };
+      for (const cl of brain.customLogics) {
+        if (!cl.enabled) continue;
+        try {
+          const fn = compileCustomLogic(cl.code);
+          const norm = normalizeLogicOutput(fn(newestFirst, level), newestFirst, level);
+          out[cl.id] = { size: norm.size, nums: norm.nums, conf: 74 };
+        } catch (_) {}
+      }
+      return out;
+    }
+
+    function computeAiMindPrediction(newestFirst, level = 1, lastResolved = null) {
+      if (!newestFirst.length) return null;
+      const engineOutputs = evaluateAllEngines(newestFirst, level, lastResolved ? lastResolved.size : null);
+
+      let bigScore = 0, smallScore = 0;
+      const votes = [];
+      const inRecovery = (brain.consecutiveLosses || 0) >= 2;
+
+      Object.entries(engineOutputs).forEach(([id, res]) => {
+        const w = brain.weights[id] ?? 1.0;
+        const streak = brain.stats[id]?.streak ?? 0;
+        const hotBoost = inRecovery ? (streak > 0 ? 2.4 : 0.35) : (streak <= -3 ? 0.35 : 1.0);
+        const score = w * hotBoost * (Math.max(50, res.conf || 65) / 100);
+        if (res.size === 'BIG') bigScore += score; else smallScore += score;
+        votes.push({ id, size: res.size, nums: res.nums, weight: w * hotBoost });
+      });
+
+      let finalSize = bigScore >= smallScore ? 'BIG' : 'SMALL';
+      const latestSide = newestFirst[0] >= 5 ? 'BIG' : 'SMALL';
+      let dragonLen = 1;
+      for (let i = 1; i < Math.min(8, newestFirst.length); i++) {
+        if ((newestFirst[i] >= 5 ? 'BIG' : 'SMALL') === latestSide) dragonLen++; else break;
+      }
+      if (dragonLen >= 3 && lastResolved && lastResolved.result === 'LOSS' && finalSize !== latestSide) {
+        finalSize = latestSide;
+      }
+
+      const ratio = Math.max(bigScore, smallScore) / Math.max(1e-6, bigScore + smallScore);
+      const confidence = Math.min(96, Math.max(55, Math.round(ratio * 88 + (level > 1 ? 4 : 0))));
+
+      const pool = finalSize === 'BIG' ? [5, 6, 7, 8, 9] : [0, 1, 2, 3, 4];
+      const digitScores = new Map(pool.map(d => [d, 0]));
+      if (engineOutputs.core_1.mix) pool.forEach(d => digitScores.set(d, digitScores.get(d) + engineOutputs.core_1.mix[d] * 30 * (brain.weights.core_1 || 1)));
+      votes.forEach(v => v.nums.forEach((d, idx) => { if (digitScores.has(d)) digitScores.set(d, digitScores.get(d) + (idx === 0 ? 2.0 : 1.2) * v.weight); }));
+
+      const sortedDigits = [...digitScores.entries()].sort((a, b) => b[1] - a[1]).map(x => x[0]);
+      const n1 = sortedDigits[0], n2 = sortedDigits[1] ?? pool[1];
+      const colorLabel = (n1 === 0) ? 'RED + VIOLET' : (n1 === 5) ? 'GREEN + VIOLET' : (n1 % 2 === 0 ? 'RED' : 'GREEN');
+      const colorClass = (n1 === 0 || n1 === 5) ? 'VIOLET' : (n1 % 2 === 0 ? 'RED' : 'GREEN');
+
+      return { size: finalSize, nums: [n1, n2], colorLabel, colorClass, confidence, level };
+    }
+
+    function learnFromDraw(historyBeforeDraw, actualDigit, issue) {
+      if (!settings.autoLearn || historyBeforeDraw.length < 5) return;
+      const actualSize = actualDigit >= 5 ? 'BIG' : 'SMALL';
+      const outputs = evaluateAllEngines(historyBeforeDraw, 1, null);
+      const boosted = [], cut = [];
+
+      Object.entries(outputs).forEach(([id, out]) => {
+        if (!brain.stats[id]) {
+          const cm = brain.customLogics.find(c => c.id === id);
+          brain.stats[id] = { name: cm ? cm.name : id, w: 0, l: 0, jp: 0, streak: 0 };
+        }
+        const st = brain.stats[id]; let w = brain.weights[id] ?? 1.0;
+        const hitSize = out.size === actualSize, hitNum = out.nums.includes(actualDigit);
+        if (hitNum) st.jp++;
+        if (hitSize || hitNum) {
+          st.w++; st.streak = st.streak >= 0 ? st.streak + 1 : 1;
+          w = Math.min(3.5, +(w * 1.08 + (hitNum ? 0.05 : 0.02)).toFixed(3));
+          boosted.push(id.toUpperCase());
+        } else {
+          st.l++; st.streak = st.streak <= 0 ? st.streak - 1 : -1;
+          w = Math.max(0.15, +(w * 0.88 - 0.02).toFixed(3));
+          cut.push(id.toUpperCase());
+        }
+        brain.weights[id] = w;
+      });
+
+      const prevDigit = historyBeforeDraw[0], dEntry = brain.digitBigProb[prevDigit];
+      dEntry.b = dEntry.b * 0.96 + (actualSize === 'BIG' ? 1 : 0);
+      dEntry.s = dEntry.s * 0.96 + (actualSize === 'SMALL' ? 1 : 0);
+      if (historyBeforeDraw.length >= 2) {
+        const pair = (historyBeforeDraw[1] >= 5 ? 'B' : 'S') + (prevDigit >= 5 ? 'B' : 'S');
+        const pEntry = brain.pairBigProb[pair];
+        pEntry.b = pEntry.b * 0.96 + (actualSize === 'BIG' ? 1 : 0);
+        pEntry.s = pEntry.s * 0.96 + (actualSize === 'SMALL' ? 1 : 0);
+      }
+
+      brain.learnedRounds++; brain.lastLearnedIssue = issue;
+      if (cut.length && boosted.length) {
+        brain.lessons.unshift(`#${issue.slice(-4)} (${actualDigit} ${actualSize}): +${boosted.slice(0,2).join(',')} | -${cut.slice(0,2).join(',')}`);
+        if (brain.lessons.length > 25) brain.lessons.length = 25;
+      }
+    }
+
+    async function fetchWithTimeout(url, ms) {
+      const ctrl = new AbortController(), t = setTimeout(() => ctrl.abort(), ms);
+      try {
+        const res = await fetch(url, { method: 'GET', cache: 'no-store', signal: ctrl.signal });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return await res.json();
+      } finally { clearTimeout(t); }
+    }
+
+    function parseDraws(json) {
+      const list = json?.data?.list;
+      if (!Array.isArray(list) || !list.length) throw new Error('Empty list');
+      const seen = new Set(), out = [];
+      for (const item of list) {
+        const issue = String(item?.issueNumber ?? '').trim();
+        const numRaw = String(item?.number ?? '').trim();
+        if (!/^\d{8,24}$/.test(issue) || !/^\d$/.test(numRaw) || seen.has(issue)) continue;
+        seen.add(issue);
+        out.push({ issue, number: parseInt(numRaw, 10) });
+      }
+      if (!out.length) throw new Error('No valid draws');
+      out.sort((a, b) => (b.issue.length !== a.issue.length ? b.issue.length - a.issue.length : b.issue.localeCompare(a.issue)));
+      return out;
+    }
+
+    async function fetchLive1M() {
+      const url = API_1M + '&ts=' + Date.now();
+      try { return parseDraws(await fetchWithTimeout(url, 8000)); }
+      catch (_) {
+        const enc = encodeURIComponent(url);
+        const proxies = ['https://api.allorigins.win/raw?url=' + enc, 'https://api.codetabs.com/v1/proxy?quest=' + enc, 'https://corsproxy.io/?' + enc];
+        const json = await Promise.any(proxies.map(p => fetchWithTimeout(p, 8000).then(d => { parseDraws(d); return d; })));
+        return parseDraws(json);
+      }
+    }
+
+    function playPopupChime(type) {
+      if (hasMainVideo && settings.videoSound && userGestureUnlocked) return;
+      if (!settings.sound || (type !== 'WIN' && type !== 'JACKPOT')) return;
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext; if (!AudioCtx) return;
+        const ctx = new AudioCtx(), notes = type === 'JACKPOT' ? [523.25, 659.25, 783.99, 1046.5] : [523.25, 659.25, 783.99];
+        notes.forEach((f, idx) => {
+          const osc = ctx.createOscillator(), gain = ctx.createGain();
+          osc.type = 'sine'; osc.frequency.value = f;
+          const st = ctx.currentTime + idx * 0.11;
+          gain.gain.setValueAtTime(0.0001, st);
+          gain.gain.exponentialRampToValueAtTime(type === 'JACKPOT' ? 0.16 : 0.11, st + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.0001, st + 0.35);
+          osc.connect(gain); gain.connect(ctx.destination);
+          osc.start(st); osc.stop(st + 0.37);
+        });
+        setTimeout(() => ctx.close().catch(() => {}), 950);
+      } catch (_) {}
+    }
+
+    function showResultPopup(rec) {
+      if (!settings.popup || (rec.result !== 'WIN' && rec.result !== 'JACKPOT')) return;
+      const overlay = document.getElementById('popupOverlay'), card = document.getElementById('popupCard');
+      card.className = 'modal-card ' + rec.result;
+      document.getElementById('popupSubTag').textContent = `WINGO 1MIN • LEVEL ${rec.level}`;
+      document.getElementById('popupTitle').textContent = rec.result === 'JACKPOT' ? 'JACKPOT!' : 'WIN!';
+      document.getElementById('popupDesc').textContent = `Period #${rec.period.slice(-4)} • Pred ${rec.size} (${rec.nums.join(', ')}) • Actual ${rec.actual >= 5 ? 'BIG' : 'SMALL'} (${rec.actual})`;
+      card.style.animation = 'none'; void card.offsetWidth; card.style.animation = '';
+      overlay.classList.add('show');
+      syncVideoAudioState();
+      const popVid = document.getElementById('popupVideo');
+      if (hasMainVideo && popVid.src) { popVid.currentTime = 0; popVid.play().catch(() => { popVid.muted = true; popVid.play().catch(() => {}); }); }
+      playPopupChime(rec.result);
+    }
+
+    document.getElementById('popupCloseBtn').addEventListener('click', () => {
+      document.getElementById('popupOverlay').classList.remove('show');
+      syncVideoAudioState();
+    });
+
+    function process1MDraws(draws) {
+      draws1M = draws; apiStatus = 'live'; apiError = '';
+      const drawMap = new Map(draws.map(d => [d.issue, d.number]));
+      const oldestIssue = draws[draws.length - 1].issue;
+      let changed = false;
+
+      const pending = historyList
+        .filter(r => r.result === 'PENDING')
+        .sort((a, b) => (a.period.length !== b.period.length ? a.period.length - b.period.length : a.period.localeCompare(b.period)));
+
+      for (const rec of pending) {
+        if (drawMap.has(rec.period)) {
+          const actual = drawMap.get(rec.period), actualSize = actual >= 5 ? 'BIG' : 'SMALL';
+          const isJp = rec.nums.includes(actual), isWin = actualSize === rec.size;
+          rec.actual = actual;
+          rec.result = isJp ? 'JACKPOT' : (isWin ? 'WIN' : 'LOSS');
+          if (isJp) { brain.mindJackpots++; brain.mindWins++; brain.consecutiveLosses = 0; }
+          else if (isWin) { brain.mindWins++; brain.consecutiveLosses = 0; }
+          else { brain.mindLosses++; brain.consecutiveLosses = (brain.consecutiveLosses || 0) + 1; }
+          brain.currentLevel = rec.result === 'LOSS' ? (rec.level >= 3 ? 1 : rec.level + 1) : 1;
+          changed = true;
+          showResultPopup(rec);
+        } else if (oldestIssue && (rec.period.length < oldestIssue.length || (rec.period.length === oldestIssue.length && rec.period < oldestIssue))) {
+          rec.result = 'UNVERIFIED'; brain.currentLevel = 1; brain.consecutiveLosses = 0; changed = true;
+        }
+      }
+
+      const chrono = draws.slice().reverse();
+      let startLearnIdx = 5;
+      if (brain.lastLearnedIssue) {
+        const idx = chrono.findIndex(d => d.issue === brain.lastLearnedIssue);
+        startLearnIdx = idx >= 0 ? Math.max(5, idx + 1) : Math.max(5, chrono.length - 15);
+      } else startLearnIdx = Math.max(5, chrono.length - 20);
+
+      for (let i = startLearnIdx; i < chrono.length; i++) {
+        const subNewest = chrono.slice(0, i).reverse().map(d => d.number);
+        learnFromDraw(subNewest, chrono[i].number, chrono[i].issue);
+        changed = true;
+      }
+
+      const latest = draws[0];
+      const nextPeriod = (BigInt(latest.issue) + 1n).toString();
+      if (!historyList.find(r => r.period === nextPeriod)) {
+        const newestFirst = draws.map(d => d.number);
+        const lastResolved = historyList.find(r => r.result === 'WIN' || r.result === 'JACKPOT' || r.result === 'LOSS') || null;
+        const pred = computeAiMindPrediction(newestFirst, brain.currentLevel || 1, lastResolved);
+        if (pred) {
+          historyList.unshift({
+            period: nextPeriod, level: pred.level, size: pred.size, nums: pred.nums,
+            colorLabel: pred.colorLabel, colorClass: pred.colorClass, confidence: pred.confidence,
+            actual: null, result: 'PENDING'
+          });
+          changed = true;
+        }
+      }
+
+      if (changed) { saveBrain(); saveHistory(); }
+      saveDraws();
+    }
+
+    let syncing = false;
+    async function syncTick() {
+      if (syncing) return; syncing = true;
+      try { process1MDraws(await fetchLive1M()); }
+      catch (err) { apiError = err?.message || 'Offline'; apiStatus = navigator.onLine ? 'reconnecting' : 'off'; }
+      finally { syncing = false; renderAll(); }
+    }
+
+    let worker = null, fallbackInt = null;
+    function startSync() {
+      stopSync(); if (!settings.bgSync) return;
+      try {
+        const blob = new Blob(['setInterval(() => postMessage(1), 2200);'], { type: 'application/javascript' });
+        worker = new Worker(URL.createObjectURL(blob)); worker.onmessage = () => syncTick();
+      } catch (_) { fallbackInt = setInterval(syncTick, 2500); }
+      syncTick();
+    }
+    function stopSync() { if (worker) { worker.terminate(); worker = null; } if (fallbackInt) { clearInterval(fallbackInt); fallbackInt = null; } }
+    document.addEventListener('visibilitychange', () => { if (!document.hidden && settings.bgSync) syncTick(); });
+    window.addEventListener('focus', () => { if (settings.bgSync) syncTick(); });
+    window.addEventListener('online', () => { if (settings.bgSync) syncTick(); });
+
+    const CIRC = 2 * Math.PI * 29;
+    function updateTimer() {
+      const msLeft = 60000 - (Date.now() % 60000), secs = Math.max(1, Math.ceil(msLeft / 1000));
+      const el = document.getElementById('timerSecs');
+      el.textContent = '00:' + String(secs).padStart(2, '0');
+      el.style.color = secs <= 8 ? 'var(--red)' : 'var(--text)';
+      const bar = document.getElementById('timerBar');
+      bar.style.strokeDashoffset = (CIRC * (1 - msLeft / 60000)).toFixed(2);
+      bar.style.stroke = secs <= 8 ? 'var(--red)' : 'var(--orange)';
+    }
+
+    function ballCls(n) { return n === 0 ? 'ball-0' : (n === 5 ? 'ball-5' : (n % 2 === 0 ? 'ball-red' : 'ball-green')); }
+
+    let lastUiHash = '';
+    function renderAll() {
+      const dot = document.getElementById('apiDot'), dotText = document.getElementById('apiDotText');
+      dot.className = 'dot ' + (apiStatus === 'live' ? 'live' : (apiStatus === 'off' ? 'off' : ''));
+      dotText.textContent = apiStatus === 'live' ? 'LIVE' : (apiStatus === 'off' ? 'OFF' : 'SYNC');
+      document.getElementById('learnedPill').textContent = '🧠 ' + brain.learnedRounds;
+
+      const latest = draws1M[0], nextPeriod = latest ? (BigInt(latest.issue) + 1n).toString() : null;
+      const rec = nextPeriod ? historyList.find(r => r.period === nextPeriod) : null;
+
+      const hash = JSON.stringify([apiStatus, apiError, nextPeriod, brain.learnedRounds, brain.mindWins, brain.mindLosses, rec ? [rec.size, rec.nums, rec.level, rec.confidence] : null, historyList.length, histFilter, brain.customLogics.length, settings.autoLearn, brain.lessons[0]]);
+      if (hash === lastUiHash) return;
+      lastUiHash = hash;
+
+      document.getElementById('periodNum').textContent = nextPeriod || 'WAITING API...';
+      const syncMsg = document.getElementById('syncStatusText');
+      if (apiStatus === 'live' && latest) { syncMsg.textContent = `Live • Last #${latest.issue.slice(-4)} (${latest.number})`; syncMsg.style.color = 'var(--green)'; }
+      else { syncMsg.textContent = apiError ? `Reconnecting (${apiError})` : 'Connecting to live 1M feed...'; syncMsg.style.color = 'var(--gold)'; }
+
+      const sigEl = document.getElementById('mainSignalText'), b1 = document.getElementById('ball1'), b2 = document.getElementById('ball2');
+      if (rec) {
+        document.getElementById('levelBadge').textContent = 'LEVEL ' + rec.level;
+        const cBadge = document.getElementById('colorBadge'); cBadge.textContent = rec.colorLabel; cBadge.className = 'tag ' + rec.colorClass;
+        sigEl.textContent = rec.size; sigEl.className = 'main-signal ' + rec.size;
+        b1.textContent = rec.nums[0]; b1.className = 'ball ' + ballCls(rec.nums[0]);
+        b2.textContent = rec.nums[1]; b2.className = 'ball ' + ballCls(rec.nums[1]);
+        document.getElementById('confPercent').textContent = rec.confidence + '%';
+        document.getElementById('confBarFill').style.width = rec.confidence + '%';
+      } else {
+        sigEl.textContent = 'WAITING'; sigEl.className = 'main-signal WAIT';
+        b1.textContent = '-'; b1.className = 'ball ball-wait'; b2.textContent = '-'; b2.className = 'ball ball-wait';
+      }
+
+      document.getElementById('drawsCountTag').textContent = draws1M.length + ' DRAWS';
+      if (draws1M.length) {
+        document.getElementById('recentStrip').innerHTML = draws1M.slice(0, 16).map(d =>
+          `<div class="strip-chip"><div class="ball ball-sm ${ballCls(d.number)}">${d.number}</div><b>${d.number >= 5 ? 'BIG' : 'SMALL'}</b><small>#${d.issue.slice(-4)}</small></div>`
+        ).join('');
+      }
+
+      document.getElementById('aiLearnedCount').textContent = String(brain.learnedRounds);
+      const totalMind = brain.mindWins + brain.mindLosses;
+      document.getElementById('aiMindAcc').textContent = totalMind ? ((brain.mindWins / totalMind) * 100).toFixed(1) + '%' : '0.0%';
+      document.getElementById('aiCustomCount').textContent = String(brain.customLogics.length);
+
+      const ids = ['core_1', 'core_2', 'core_3', 'core_4', ...brain.customLogics.map(c => c.id)];
+      document.getElementById('enginesList').innerHTML = ids.map(id => {
+        const st = brain.stats[id]; if (!st) return '';
+        const tot = st.w + st.l, rate = tot ? ((st.w / tot) * 100).toFixed(0) + '%' : '—', wt = (brain.weights[id] ?? 1.0).toFixed(2);
+        const delBtn = brain.customLogics.find(c => c.id === id) ? `<button type="button" class="f-btn" style="color:#ff7a92;margin-left:6px;" onclick="removeCustomLogic('${id}')">✕</button>` : '';
+        return `<div class="engine-row"><div class="engine-meta"><b>${st.name}</b><small>Win: ${rate} (${st.w}W/${st.l}L) • JP: ${st.jp}</small></div><span class="wt-pill">${wt}x</span>${delBtn}</div>`;
+      }).join('');
+
+      if (brain.lessons && brain.lessons.length) {
+        document.getElementById('lessonLogBox').innerHTML = brain.lessons.slice(0, 10).map(l => `<div>${l}</div>`).join('');
+      }
+      renderHistoryTab();
+    }
+
+    function renderHistoryTab() {
+      const evaluated = historyList.filter(r => r.result === 'WIN' || r.result === 'JACKPOT' || r.result === 'LOSS');
+      const wins = evaluated.filter(r => r.result === 'WIN' || r.result === 'JACKPOT').length;
+      const jps = evaluated.filter(r => r.result === 'JACKPOT').length;
+      let best = 0, cur = 0;
+      evaluated.slice().reverse().forEach(r => { if (r.result === 'WIN' || r.result === 'JACKPOT') { cur++; if (cur > best) best = cur; } else cur = 0; });
+      document.getElementById('histAcc').textContent = evaluated.length ? ((wins / evaluated.length) * 100).toFixed(1) + '%' : '0.0%';
+      document.getElementById('histJpCount').textContent = String(jps);
+      document.getElementById('histStreak').textContent = String(best);
+
+      const list = historyList.filter(r => histFilter === 'ALL' || r.result === histFilter);
+      const tbody = document.getElementById('historyBody');
+      if (!list.length) { tbody.innerHTML = '<tr><td colspan="5" style="color:var(--muted);padding:18px;">No matching records.</td></tr>'; return; }
+      tbody.innerHTML = list.slice(0, 150).map(r => `
+        <tr>
+          <td>#${r.period.slice(-4)}</td><td>L${r.level}</td>
+          <td style="color:${r.size === 'BIG' ? 'var(--gold)' : 'var(--cyan)'};font-weight:800;">${r.size} (${r.nums.join(',')})</td>
+          <td>${r.actual !== null && r.actual !== undefined ? `${r.actual} (${r.actual >= 5 ? 'B' : 'S'})` : '—'}</td>
+          <td><span class="res-pill ${r.result}">${r.result}</span></td>
+        </tr>`).join('');
+    }
+
+    let toastT = null;
+    function showToast(msg) {
+      document.querySelectorAll('.toast').forEach(x => x.remove());
+      const el = document.createElement('div'); el.className = 'toast'; el.textContent = msg;
+      document.body.appendChild(el); clearTimeout(toastT); toastT = setTimeout(() => el.remove(), 2200);
+    }
+
+    async function copyClip(text) {
+      try { if (navigator.clipboard && window.isSecureContext) { await navigator.clipboard.writeText(text); return true; } } catch (_) {}
+      try {
+        const ta = document.createElement('textarea'); ta.value = text; ta.setAttribute('readonly', '');
+        ta.style.cssText = 'position:fixed;left:0;top:0;width:2px;height:2px;opacity:0.01;';
+        document.body.appendChild(ta); ta.focus(); ta.select(); ta.setSelectionRange(0, ta.value.length);
+        const ok = document.execCommand('copy'); ta.remove(); return ok;
+      } catch (_) { return false; }
+    }
+
+    function toggleVideoSoundBtn() {
+      userGestureUnlocked = true; settings.videoSound = !settings.videoSound; saveSettings();
+      document.getElementById('toggleVideoSound').classList.toggle('on', !!settings.videoSound);
+      syncVideoAudioState(); showToast(settings.videoSound ? 'VIDEO SOUND ON 🔊' : 'VIDEO MUTED 🔇');
+    }
+    document.getElementById('bgSoundBtn').addEventListener('click', toggleVideoSoundBtn);
+    document.getElementById('popupMuteBtn').addEventListener('click', toggleVideoSoundBtn);
+
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const t = btn.dataset.tab;
+        document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b === btn));
+        document.querySelectorAll('.tab-page').forEach(p => p.classList.toggle('active', p.id === 'tab-' + t));
+        window.scrollTo({ top: 0 });
+      });
+    });
+
+    document.getElementById('copySignalBtn').addEventListener('click', async () => {
+      const latest = draws1M[0], nextP = latest ? (BigInt(latest.issue) + 1n).toString() : null;
+      const rec = nextP ? historyList.find(r => r.period === nextP) : null;
+      if (!rec) return showToast('WAITING FOR LIVE API');
+      const ok = await copyClip(`⚡ WINGO 1MIN AI SIGNAL\n🎯 PERIOD: #${rec.period.slice(-4)}\n🔥 SIGNAL: ${rec.size} (${rec.nums.join(', ')})\n🎨 COLOR: ${rec.colorLabel}\n⚡ LEVEL: L${rec.level}`);
+      showToast(ok ? 'SIGNAL COPIED!' : 'COPY FAILED');
+    });
+
+    document.getElementById('loadSampleLogicBtn').addEventListener('click', () => {
+      document.getElementById('logicNameInput').value = 'Anti-Streak 3X';
+      document.getElementById('logicCodeInput').value =
+`const s = nums.slice(0, 3).map(n => n >= 5 ? 'BIG' : 'SMALL');
+if (s[0] === s[1] && s[1] === s[2]) {
+  return s[0] === 'BIG' ? { size: 'SMALL', nums: [1, 4] } : { size: 'BIG', nums: [6, 9] };
+}
+const b5 = nums.slice(0, 5).filter(n => n >= 5).length;
+return b5 >= 3 ? { size: 'BIG', nums: [7, 8] } : { size: 'SMALL', nums: [0, 2] };`;
+      showToast('SAMPLE LOADED');
+    });
+
+    document.getElementById('sandboxBetsSelect').addEventListener('change', (e) => {
+      document.getElementById('runSandboxBtn').textContent = `CHECK ${e.target.value} BETS`;
+    });
+
+    document.getElementById('runSandboxBtn').addEventListener('click', () => {
+      try {
+        const res = runSandboxVerification(document.getElementById('logicCodeInput').value, document.getElementById('logicNameInput').value, parseInt(document.getElementById('sandboxBetsSelect').value, 10) || 20);
+        lastSandboxCandidate = res;
+        const box = document.getElementById('sandboxResultBox'), banner = document.getElementById('sandboxVerdict');
+        banner.className = 'verdict-banner ' + res.verdict; banner.textContent = res.verdictMsg;
+        document.getElementById('sandboxMetrics').innerHTML = `<b>Checked:</b> ${res.betsTested} Live Bets • <b>Win:</b> ${res.wins}W / ${res.losses}L (${res.winRate.toFixed(1)}%)<br><b>Jackpots:</b> ${res.jackpots} • <b>Max Level:</b> L${res.maxLevel} (L1:${res.lvlHits[1]}, L2:${res.lvlHits[2]}, L3:${res.lvlHits[3]}, L4+:${res.lvlHits['4+']})`;
+        box.classList.add('show');
+      } catch (err) { showToast('ERROR: ' + (err.message || 'Invalid logic')); }
+    });
+
+    document.getElementById('mergeCustomLogicBtn').addEventListener('click', () => {
+      if (!lastSandboxCandidate) return showToast('CHECK LOGIC FIRST');
+      const c = lastSandboxCandidate;
+      brain.customLogics.push({ id: c.id, name: c.name, code: c.code, enabled: true });
+      brain.weights[c.id] = c.verdict === 'PASS' ? 1.15 : 0.75;
+      brain.stats[c.id] = { name: c.name + ' (Custom)', w: c.wins, l: c.losses, jp: c.jackpots, streak: 0 };
+      saveBrain(); lastUiHash = ''; renderAll(); showToast('ADDED TO AI MIND!');
+    });
+
+    window.removeCustomLogic = function(id) {
+      brain.customLogics = brain.customLogics.filter(c => c.id !== id);
+      delete brain.weights[id]; delete brain.stats[id];
+      saveBrain(); lastUiHash = ''; renderAll(); showToast('REMOVED');
+    };
+
+    const cloudUrlInput = document.getElementById('cloudUrlInput');
+    cloudUrlInput.value = settings.cloudUrl || '';
+    document.getElementById('pullCloudBtn').addEventListener('click', async () => {
+      const url = cloudUrlInput.value.trim(); if (!url) return showToast('PASTE BRAIN.JSON URL FIRST');
+      settings.cloudUrl = url; saveSettings();
+      try {
+        showToast('SYNCING FROM CLOUD...');
+        const data = await fetchWithTimeout(url + (url.includes('?') ? '&' : '?') + 't=' + Date.now(), 8000);
+        const imp = data.brain || data;
+        if (!imp || !imp.weights || !imp.stats) throw new Error('Invalid Brain JSON');
+        brain = Object.assign(defaultBrain(), imp);
+        saveBrain(); lastUiHash = ''; renderAll();
+        showToast(`CLOUD SYNCED (${brain.learnedRounds} ROUNDS)!`);
+      } catch (err) { showToast('CLOUD FAILED: ' + (err.message || 'Check URL')); }
+    });
+
+    document.getElementById('exportMindBtn').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify({ exportedAt: new Date().toISOString(), brain }, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob), a = document.createElement('a');
+      a.href = url; a.download = `WINGO_1M_AI_MIND_${Date.now()}.json`;
+      document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast('AI MIND EXPORTED');
+    });
+
+    document.getElementById('copyMindBtn').addEventListener('click', async () => {
+      const ok = await copyClip(JSON.stringify({ exportedAt: new Date().toISOString(), brain }));
+      showToast(ok ? 'JSON COPIED!' : 'COPY FAILED');
+    });
+
+    document.getElementById('importMindBtn').addEventListener('click', () => document.getElementById('importMindInput').click());
+    document.getElementById('importMindInput').addEventListener('change', (e) => {
+      const file = e.target.files?.[0]; if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result)), imp = parsed.brain || parsed;
+          if (!imp || !imp.weights || !imp.stats) throw new Error('Invalid JSON');
+          brain = Object.assign(defaultBrain(), imp); saveBrain(); lastUiHash = ''; renderAll(); showToast('AI MIND IMPORTED!');
+        } catch (err) { showToast('IMPORT ERROR: ' + err.message); }
+      };
+      reader.readAsText(file); e.target.value = '';
+    });
+
+    document.querySelectorAll('[data-hres]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        histFilter = btn.dataset.hres;
+        document.querySelectorAll('[data-hres]').forEach(b => b.classList.toggle('active', b === btn));
+        renderHistoryTab();
+      });
+    });
+
+    document.getElementById('clearHistBtn').addEventListener('click', (e) => {
+      const now = Date.now();
+      if (now > clearArmedUntil) { clearArmedUntil = now + 3000; e.currentTarget.textContent = 'TAP AGAIN'; setTimeout(() => { if (Date.now() > clearArmedUntil) document.getElementById('clearHistBtn').textContent = 'CLEAR'; }, 3100); return; }
+      clearArmedUntil = 0; e.currentTarget.textContent = 'CLEAR';
+      historyList = []; brain.currentLevel = 1; brain.consecutiveLosses = 0;
+      saveHistory(); saveBrain(); lastUiHash = ''; renderAll(); showToast('HISTORY CLEARED');
+    });
+
+    function bindToggle(id, prop, cb) {
+      const el = document.getElementById(id); el.classList.toggle('on', !!settings[prop]);
+      el.addEventListener('click', () => { settings[prop] = !settings[prop]; el.classList.toggle('on', !!settings[prop]); saveSettings(); if (cb) cb(settings[prop]); });
+    }
+    bindToggle('toggleAutoLearnQuick', 'autoLearn', v => showToast(v ? 'AUTO-LEARN ON' : 'PAUSED'));
+    bindToggle('toggleVideoSound', 'videoSound', v => { userGestureUnlocked = true; syncVideoAudioState(); showToast(v ? 'VIDEO SOUND ON' : 'MUTED'); });
+    bindToggle('togglePopup', 'popup', v => showToast(v ? 'POPUP ON' : 'POPUP OFF'));
+    bindToggle('toggleSound', 'sound', v => showToast(v ? 'CHIME ON' : 'CHIME OFF'));
+    bindToggle('toggleBgSync', 'bgSync', v => { if (v) startSync(); else stopSync(); showToast(v ? 'SYNC ON' : 'PAUSED'); });
+
+    document.getElementById('resetMindBtn').addEventListener('click', (e) => {
+      const now = Date.now();
+      if (now > resetMindArmedUntil) { resetMindArmedUntil = now + 3000; e.currentTarget.textContent = 'TAP AGAIN TO RESET'; setTimeout(() => { if (Date.now() > resetMindArmedUntil) document.getElementById('resetMindBtn').textContent = 'RESET AI MIND WEIGHTS'; }, 3100); return; }
+      resetMindArmedUntil = 0; e.currentTarget.textContent = 'RESET AI MIND WEIGHTS';
+      brain = defaultBrain(); saveBrain(); lastUiHash = ''; renderAll(); showToast('AI MIND RESET');
+    });
+
+    document.getElementById('pickVideoBtn').addEventListener('click', () => document.getElementById('videoUploadInput').click());
+    document.getElementById('clearVideoBtn').addEventListener('click', async () => { await MediaDB.del('mainVideo'); await refreshMediaLayers(); showToast('VIDEO REMOVED'); });
+    document.getElementById('videoUploadInput').addEventListener('change', async (e) => {
+      const f = e.target.files?.[0]; if (!f) return; userGestureUnlocked = true;
+      const ok = await MediaDB.put('mainVideo', f); await refreshMediaLayers(); showToast(ok ? 'VIDEO SAVED WITH SOUND!' : 'STORAGE BLOCKED'); e.target.value = '';
+    });
+
+    document.getElementById('pickPhotoBtn').addEventListener('click', () => document.getElementById('photoUploadInput').click());
+    document.getElementById('clearPhotoBtn').addEventListener('click', async () => { await MediaDB.del('winPhoto'); await refreshMediaLayers(); showToast('PHOTO REMOVED'); });
+    document.getElementById('photoUploadInput').addEventListener('change', (e) => {
+      const f = e.target.files?.[0]; if (!f) return; const r = new FileReader();
+      r.onload = async () => { await MediaDB.put('winPhoto', String(r.result)); await refreshMediaLayers(); showToast('PHOTO SAVED!'); };
+      r.readAsDataURL(f); e.target.value = '';
+    });
+
+    refreshMediaLayers();
+    updateTimer();
+    setInterval(updateTimer, 250);
+    renderAll();
+    if (settings.bgSync) startSync();
+  </script>
+</body>
+</html>
