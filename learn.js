@@ -247,10 +247,34 @@ function learnStep(historyBefore, actualDigit, issue, brain) {
   if (fs.existsSync("brain.json")) {
     try { const s = JSON.parse(fs.readFileSync("brain.json", "utf8")); brain = Object.assign(defaultBrain(), s.brain || s); } catch (_) {}
   }
-  try {
-    const res = await fetch(`${API_1M}&ts=${Date.now()}`, { headers: { "Accept": "application/json", "User-Agent": "Mozilla/5.0" } });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const list = (await res.json())?.data?.list;
+    try {
+    const response = await fetch(`${API_1M}&ts=${Date.now()}`, {
+      method: "GET",
+      headers: {
+        "Accept": "application/json",
+        "User-Agent": "Mozilla/5.0 (compatible; AI-Mind/1.0)",
+        "Referer": "https://draw.ar-lottery01.com/",
+        "Origin": "https://draw.ar-lottery01.com"
+      },
+      signal: AbortSignal.timeout(15000)
+    });
+
+    const responseText = await response.text();
+
+    if (!response.ok) {
+      console.error("API STATUS:", response.status);
+      console.error("API RESPONSE:", responseText.slice(0, 1000));
+      throw new Error(`HTTP ${response.status}`);
+    }
+
+    let json;
+    try {
+      json = JSON.parse(responseText);
+    } catch {
+      throw new Error("API returned invalid JSON");
+    }
+
+    const list = json?.data?.list;
     if (!Array.isArray(list) || !list.length) throw new Error("Empty list");
 
     const seen = new Set(), draws = [];
